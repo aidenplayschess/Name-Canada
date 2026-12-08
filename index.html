@@ -303,7 +303,7 @@ const got=ents.filter(e=>e.f),sh="Name Canada · Timed "+dl(d)+" · "+PN[mode]+"
 const b=[["Play again",()=>begin(mode,{sprint:d})],["Study this pack",()=>study(mode)],["View the map",viewMap],["Change pack",showStart]];
 const early=!won&&t<d;card(won?"You named them all!":found+" named in "+mmss(t),"Timed · "+PN[mode]+(won?" in "+mmss(t):"")+". "+(early?"Stopped early. ":"")+(found>prev?"That’s a new best for "+dl(d)+".":"Your best for "+dl(d)+" is "+Math.max(prev,found)+"."),sh,b,null);
 if(got.length)$("ov").querySelector(".card").insertAdjacentHTML("beforeend",'<details><summary>Places you named ('+got.length+')</summary><div>'+got.map(e=>e.n).sort().join(" · ")+'</div></details>')}
-function beginClick(m){endBtns(false);leaveStudy();sprint=0;$("tm").classList.remove("low");mode=m;gm="c";practice=false;clearInterval(timer);setView(zs(pk(m)));ents=pk(m).map(p=>({...p,b:base(p.n)}));
+function beginClick(m,only){endBtns(false);leaveStudy();sprint=0;$("tm").classList.remove("low");mode=m;gm="c";practice=false;clearInterval(timer);setView(zs(pk(m)));ents=pk(m).filter(p=>!only||only.includes(p.n)).map(p=>({...p,b:base(p.n)}));
 for(let i=ents.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ents[i],ents[j]]=[ents[j],ents[i]]}
 ci=0;cb=1000;found=0;cerr=0;HL=ents;M.innerHTML="";$("ov").style.display="none";$("app").classList.add("click");$("tt").textContent=ents.length;playing=true;cround()}
 function cround(){cc=ents[ci];cg=null;ca=false;M.innerHTML="";$("cq").innerHTML="Where is <b>"+cc.n+"</b>? <small>("+TN[cc.t]+sp(cc)+")</small>";$("cb").textContent="Confirm guess";$("cb").disabled=true;
@@ -336,7 +336,9 @@ $("sl").innerHTML=L.map(e=>'<button>'+e.n+' <small>'+TN[e.t]+sp(e)+mn(e)+al(e)+'
 $("sl").querySelectorAll("button").forEach((b,i)=>b.onclick=()=>{const e=L[i];s=Math.max(s,6);tx=W/2-e.x*s;ty=H/2-e.y*s;clamp();upd();
 const r=el("circle",{cx:e.x,cy:e.y,class:"sc ring","data-r":16,"data-w":2},M);upd();setTimeout(()=>r.remove(),1300);
 const sp=map.createSVGPoint();sp.x=e.x*s+tx;sp.y=e.y*s+ty;const q=sp.matrixTransform(map.getScreenCTM());showTip(hitAt(q.x,q.y)||e.n,q.x,q.y,true)});
-$("sd").open=innerHeight>760;HL=L;home(L);upd();$("bp").textContent=o.only?"Practice these":"Play this pack";$("bp").onclick=()=>begin(m,o.only?{only:o.only}:undefined);$("bk").onclick=showStart}
+$("sd").open=innerHeight>760;HL=L;home(L);upd();// "Play" from the study screen starts whichever game was picked on the start screen (Type it, Click it or Timed)
+$("bp").textContent=o.only?"Practice these":sel==="c"?"Play Click it":sel==="s"?"Play timed ("+dl(sdur)+")":"Play this pack";
+$("bp").onclick=()=>sel==="c"?beginClick(m,o.only):o.only?begin(m,{only:o.only}):sel==="s"?begin(m,{sprint:sdur}):begin(m);$("bk").onclick=showStart}
 // "Your scores": every pack with a saved best, grouped like the start screen
 const sco=$("sco");
 function scores(){const seen=new Set(),out=[];
